@@ -115,7 +115,7 @@ const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';setT
 const todayISO=()=>{const d=new Date();return d.toISOString().slice(0,10)};
 const moon=()=>{const ref=Date.UTC(2000,0,6,18,14);const s=29.530588853;const age=(((Date.now()-ref)/86400000)%s+s)%s;const f=age/s;const n=f<.03||f>.97?'Lua nova':f<.22?'Lua crescente':f<.28?'Quarto crescente':f<.47?'Gibosa crescente':f<.53?'Lua cheia':f<.72?'Gibosa minguante':f<.78?'Quarto minguante':'Lua minguante';return {n,age:Math.round(age)}};
 
-const saud=()=>{const h=new Date().getHours();return h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'};
+const saud=()=>'Excelente dia';
 const CASA_SVG=`<svg class="casa" viewBox="0 0 900 620" fill="none" stroke="#E0C58A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M110 300 L450 60 L790 300"/><path d="M160 265 V560 H740 V265"/><path d="M160 560 H740"/><path d="M620 95 V180 H660 V125"/><path d="M405 560 V400 H495 V560"/><path d="M450 400 V560"/><path d="M215 330 H315 V420 H215 Z M265 330 V420 M215 375 H315"/><path d="M585 330 H685 V420 H585 Z M635 330 V420 M585 375 H685"/><path d="M215 460 H315 V520 H215 Z M585 460 H685 V520 H585 Z"/><path d="M450 120 L450 160"/><circle cx="450" cy="250" r="34"/><path d="M450 216 A34 34 0 0 1 450 284 A22 22 0 0 0 450 216 Z" fill="#E0C58A" opacity=".5"/><path d="M60 600 H840" stroke-dasharray="4 10"/></svg>`;
 async function boot(){
   const {data:{session}}=await SB.auth.getSession(); user=session?.user||null;
@@ -250,7 +250,8 @@ function ferramentas(){
   <div class="card tools"><div class="pill">Negócio</div>
   <a href="https://mapa.monikekineippe.com.br" target="_blank"><b>Mapa da Empresária 4.0</b> · porta de entrada.</a>
   <a href="https://supabase.com/dashboard/project/xxqjjetgnodwovkrywho/editor" target="_blank"><b>Supabase</b> · banco (leads, peças).</a>
-  <a href="https://app.greenn.com.br" target="_blank"><b>Greenn</b> · área de membros e checkout.</a>
+  <a href="https://adm.greenn.com.br" target="_blank"><b>Greenn (produtora)</b> · painel de vendas e área de membros.</a>
+  <a href="https://app.greenn.club/home" target="_blank"><b>Greenn (aluna)</b> · o que a cliente vê.</a>
   <a href="https://monikekineippe.substack.com/publish" target="_blank"><b>Substack</b> · EmpresárIA com Alma.</a>
   <a href="https://studio.youtube.com" target="_blank"><b>YouTube Studio</b> · Visão de CEO, Estação ALMA, EmpresárIA 4.0.</a>
   <a href="https://www.linkedin.com/in/monikekineippe" target="_blank"><b>LinkedIn</b> · a Governante, sem lua.</a>
