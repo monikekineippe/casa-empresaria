@@ -86,7 +86,18 @@ label.f{display:block;font-size:12px;letter-spacing:.16em;text-transform:upperca
 @media(max-width:600px){.login h1{font-size:46px}}
 .tools a{display:block;padding:12px 0;border-bottom:1px solid var(--linha);text-decoration:none;color:var(--vinho3);font-size:16px}
 .item-row{padding:12px 0;border-bottom:1px solid var(--linha);cursor:pointer;font-size:16px}.item-row:hover{background:var(--creme2)}.item-row .muted{display:block;margin-top:2px}
-.icons{display:inline-flex;gap:3px;vertical-align:middle;margin-right:8px}.ic{display:inline-flex;width:18px;height:18px;color:var(--vinho);opacity:.85}.ic svg{width:100%;height:100%}.ic.youtube{color:#8a2a1f}.ic.substack{color:#8a5a00}.ic.linkedin{color:#1f4f7a}.ic.gmb{color:#2e5e3e}.ic.tiktok,.ic.threads{color:#2a2a2a}.ic.pinterest{color:#8a1f24}.ic.facebook{color:#2a4a7a}.peca .icons .ic{width:14px;height:14px}
+.icons{display:inline-flex;gap:4px;vertical-align:middle;margin-right:8px}.ic{display:inline-flex;width:20px;height:20px;align-items:center;justify-content:center}.ic svg{width:100%;height:100%}
+.ic.instagram{color:#E1306C}.ic.facebook{color:#1877F2}.ic.threads{color:#111}.ic.tiktok{color:#111}.ic.pinterest{color:#E60023}.ic.youtube{color:#FF0000}.ic.linkedin{color:#0A66C2}.ic.substack{color:#FF6719}.ic.gmb{color:#4285F4}
+.ic.gmb svg path:nth-child(1){fill:#4285F4}.ic.gmb svg path:nth-child(2){fill:#34A853}.ic.gmb svg path:nth-child(3){fill:#FBBC05}.ic.gmb svg path:nth-child(4){fill:#EA4335}
+.peca .icons .ic{width:15px;height:15px}
+/* ferramentas */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.tile{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid var(--linha);border-radius:6px;padding:14px 16px;text-decoration:none;color:var(--vinho3);transition:.15s}
+.tile:hover{border-color:var(--ouro);box-shadow:0 6px 18px rgba(64,24,39,.08);transform:translateY(-1px)}
+.tile .lg{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none;color:#fff;font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600}
+.tile .lg svg{width:26px;height:26px}
+.tile b{display:block;font-weight:500;font-size:16px;line-height:1.2}.tile span{display:block;font-size:13px;color:var(--marrom);margin-top:2px}
+.tsec{margin:26px 0 12px}
 .redes-pick{display:flex;flex-wrap:wrap;gap:8px 14px}.redes-pick label{display:inline-flex;align-items:center;gap:5px;font-size:14px;cursor:pointer}.redes-pick input{width:auto}
 .chan{display:none;font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:2px 7px;border-radius:3px;margin-right:6px;background:var(--creme);color:var(--marrom);border:1px solid var(--linha)}.chan.youtube{background:#fbe9e7;color:#8a2a1f}.chan.substack{background:#fff1dc;color:#8a5a00}.chan.linkedin{background:#e3edf7;color:#1f4f7a}
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.filters button{font-family:Jost;font-size:13px;letter-spacing:.08em;text-transform:uppercase;padding:7px 12px;border:1px solid var(--vinho);background:#fff;color:var(--vinho);border-radius:30px;cursor:pointer}.filters button.on{background:var(--vinho);color:var(--creme)}
@@ -166,7 +177,7 @@ facebook:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M13.5 22v-8h2.7l
 threads:'<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16.5 11.2c-.3-3.3-2-5-4.6-5-2.8 0-4.6 2-4.6 5.8s1.8 5.8 4.7 5.8c2.3 0 3.9-1.2 3.9-3 0-1.7-1.4-2.6-3.6-2.6-1.9 0-3.1.8-3.1 2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M9.4 9.3c.6-.9 1.5-1.4 2.6-1.4 1.6 0 2.6 1 2.9 2.6"/></svg>',
 tiktok:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M13.6 3h2.9c.2 1.9 1.4 3.4 3.5 3.6v2.9c-1.3 0-2.5-.4-3.5-1.1v6.3c0 3.1-2.5 5.6-5.6 5.6S5.3 17.8 5.3 14.7s2.5-5.6 5.6-5.6c.3 0 .6 0 .9.1v3a2.7 2.7 0 1 0 1.8 2.5V3z"/></svg>',
 pinterest:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.5a9.5 9.5 0 0 0-3.5 18.3c-.1-.8-.2-2 0-2.9l1.2-5s-.3-.6-.3-1.5c0-1.4.8-2.4 1.8-2.4.9 0 1.3.6 1.3 1.4 0 .9-.5 2.1-.8 3.3-.2 1 .5 1.8 1.5 1.8 1.8 0 3.1-1.9 3.1-4.6 0-2.4-1.7-4.1-4.2-4.1-2.9 0-4.6 2.1-4.6 4.4 0 .9.3 1.8.8 2.3.1.1.1.2.1.3l-.3 1.2c0 .2-.2.2-.4.1-1.3-.6-2.1-2.5-2.1-4 0-3.3 2.4-6.3 6.9-6.3 3.6 0 6.4 2.6 6.4 6 0 3.6-2.3 6.5-5.4 6.5-1.1 0-2.1-.6-2.4-1.2l-.7 2.5c-.2.9-.9 2.1-1.3 2.8A9.5 9.5 0 1 0 12 2.5z"/></svg>',
-gmb:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M21.6 12.2c0-.7-.1-1.3-.2-1.9H12v3.7h5.4c-.2 1.2-.9 2.3-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z" opacity=".9"/><path fill="currentColor" d="M12 21.5c2.6 0 4.8-.9 6.4-2.3l-3.2-2.5c-.9.6-2 .9-3.2.9-2.5 0-4.6-1.7-5.3-3.9H3.4v2.6A9.5 9.5 0 0 0 12 21.5z" opacity=".7"/><path fill="currentColor" d="M6.7 13.7a5.7 5.7 0 0 1 0-3.6V7.5H3.4a9.5 9.5 0 0 0 0 8.8l3.3-2.6z" opacity=".5"/><path fill="currentColor" d="M12 6.3c1.4 0 2.7.5 3.7 1.4l2.8-2.8A9.5 9.5 0 0 0 3.4 7.5l3.3 2.6C7.4 8 9.5 6.3 12 6.3z"/></svg>',
+gmb:'<svg viewBox="0 0 24 24"><path d="M21.6 12.2c0-.7-.1-1.3-.2-1.9H12v3.7h5.4c-.2 1.2-.9 2.3-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z"/><path d="M12 21.5c2.6 0 4.8-.9 6.4-2.3l-3.2-2.5c-.9.6-2 .9-3.2.9-2.5 0-4.6-1.7-5.3-3.9H3.4v2.6A9.5 9.5 0 0 0 12 21.5z"/><path d="M6.7 13.7a5.7 5.7 0 0 1 0-3.6V7.5H3.4a9.5 9.5 0 0 0 0 8.8l3.3-2.6z"/><path fill="currentColor" d="M12 6.3c1.4 0 2.7.5 3.7 1.4l2.8-2.8A9.5 9.5 0 0 0 3.4 7.5l3.3 2.6C7.4 8 9.5 6.3 12 6.3z"/></svg>',
 youtube:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M21.6 7.2c-.2-.9-.9-1.6-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4c-.9.2-1.6.9-1.8 1.8C2 8.8 2 12 2 12s0 3.2.4 4.8c.2.9.9 1.6 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4c.9-.2 1.6-.9 1.8-1.8.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8zM10 15V9l5.2 3L10 15z"/></svg>',
 linkedin:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M6.9 8.5H3.6V21h3.3V8.5zM5.3 3a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8zM20.4 13.3c0-3.4-1.8-5-4.3-5-2 0-2.9 1.1-3.4 1.9V8.5H9.4V21h3.3v-6.3c0-1.7.3-3.3 2.4-3.3 2 0 2 1.9 2 3.4V21h3.3v-7.7z"/></svg>',
 substack:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 4h16v2.4H4zM4 8.6h16V11H4zM4 13.2h16V21l-8-4.4L4 21z"/></svg>'};
@@ -257,23 +268,34 @@ ${p.roteiro?`<label class="f">Roteiro <button class="copy" data-copy="prot">copi
   if(id)$('#pdel').onclick=async()=>{if(!confirm('Excluir esta peça?'))return;await SB.from('pecas').delete().eq('id',id);d.classList.remove('on');render()};
 }
 function ferramentas(){
+  const T=[
+   ['Produção de conteúdo',[
+    ['Astra','arte final dos posts (ChatGPT)','https://chatgpt.com','#10A37F','A'],
+    ['Content Planner 2027','banco de ideias, lido no dia 15','https://cursos.outsiderschool.com.br/cp2027virtual','#6B2430','CP'],
+    ['Metricool','agendamento nas sete redes','https://app.metricool.com/planner/calendar?blogId=9312849','#1E4B9A','M'],
+    ['Instagram','@monikekineippe','https://www.instagram.com/monikekineippe','#E1306C','ig'],
+    ['YouTube Studio','Visão de CEO, Estação ALMA, EmpresárIA 4.0','https://studio.youtube.com','#FF0000','yt'],
+    ['LinkedIn','a Governante, sem lua','https://www.linkedin.com/in/monikekineippe','#0A66C2','in'],
+    ['Substack','EmpresárIA com Alma','https://monikekineippe.substack.com/publish','#FF6719','sb'],
+    ['Canva','kit de marca MK','https://www.canva.com','#00C4CC','C']]],
+   ['Negócio e vendas',[
+    ['Mapa da Empresária 4.0','porta de entrada','https://mapa.monikekineippe.com.br','#B29966','🧭'],
+    ['CoruJah','a IA de produtos','https://www.monikekineippe.com/corujah','#401827','🦉'],
+    ['Greenn · produtora','vendas, produtos e checkout','https://adm.greenn.com.br','#00B37E','G'],
+    ['Greenn · área de alunas','o que a cliente vê','https://app.greenn.club/home','#0B6B4A','G'],
+    ['Site','monikekineippe.com','https://www.monikekineippe.com','#73562E','MK'],
+    ['WhatsApp','atendimento','https://web.whatsapp.com','#25D366','W']]],
+   ['Bastidor técnico',[
+    ['Supabase','banco: contatos, peças, Mapa','https://supabase.com/dashboard/project/xxqjjetgnodwovkrywho/editor','#3ECF8E','S'],
+    ['Resend','e-mails do Mapa','https://resend.com/emails','#111','R'],
+    ['Vercel','Mapa e Casa no ar','https://vercel.com/monikekineippes-projects','#000','▲'],
+    ['GitHub','código do Mapa e da Casa','https://github.com/monikekineippe','#24292F','gh'],
+    ['registro.br','DNS do .com.br','https://registro.br/painel/','#2E7D32','br'],
+    ['HostGator','DNS do .com','https://cliente.hostgator.com.br/dominios','#1C4FA0','H']]]];
+  const mark=(k,c)=>ICON[{ig:'instagram',yt:'youtube',in:'linkedin',sb:'substack'}[k]]?`<span class="lg" style="background:${c}">${ICON[{ig:'instagram',yt:'youtube',in:'linkedin',sb:'substack'}[k]].replace('currentColor','#fff').replace(/currentColor/g,'#fff')}</span>`:`<span class="lg" style="background:${c}">${k}</span>`;
   $('#main').innerHTML=`<div class="top"><div><div class="date">Ferramentas</div><h1>Onde cada coisa <em>vive</em></h1></div></div>
-  <div class="grid2"><div class="card tools"><div class="pill">Produção</div>
-  <a href="https://chatgpt.com" target="_blank"><b>Astra</b> · arte final dos posts (ChatGPT). Salva em Downloads.</a>
-  <a href="https://cursos.outsiderschool.com.br/cp2027virtual" target="_blank"><b>Content Planner 2027</b> · banco de ideias (Mika lê no dia 15).</a>
-  <a href="https://app.metricool.com/planner/calendar?blogId=9312849" target="_blank"><b>Metricool</b> · agendamento nas sete redes.</a>
-  <a href="https://www.monikekineippe.com/corujah" target="_blank"><b>CoruJah</b> · a IA de produtos.</a></div>
-  <div class="card tools"><div class="pill">Negócio</div>
-  <a href="https://mapa.monikekineippe.com.br" target="_blank"><b>Mapa da Empresária 4.0</b> · porta de entrada.</a>
-  <a href="https://supabase.com/dashboard/project/xxqjjetgnodwovkrywho/editor" target="_blank"><b>Supabase</b> · banco (leads, peças).</a>
-  <a href="https://adm.greenn.com.br" target="_blank"><b>Greenn (produtora)</b> · painel de vendas e área de membros.</a>
-  <a href="https://app.greenn.club/home" target="_blank"><b>Greenn (aluna)</b> · o que a cliente vê.</a>
-  <a href="https://monikekineippe.substack.com/publish" target="_blank"><b>Substack</b> · EmpresárIA com Alma.</a>
-  <a href="https://studio.youtube.com" target="_blank"><b>YouTube Studio</b> · Visão de CEO, Estação ALMA, EmpresárIA 4.0.</a>
-  <a href="https://www.linkedin.com/in/monikekineippe" target="_blank"><b>LinkedIn</b> · a Governante, sem lua.</a>
-  <a href="https://resend.com/emails" target="_blank"><b>Resend</b> · e-mails do Mapa.</a>
-  <a href="https://github.com/monikekineippe" target="_blank"><b>GitHub</b> · código do Mapa e da Casa.</a></div></div>
-  <div class="card dark"><div class="pill">A Mika</div><p>Toda terça 10h23: rascunho do Substack quando há lua nova ou Leitura de CEO. Todo dia 15, 9h17: lê o planner, escreve o mês seguinte, manda os textos pro Astra e, com as artes prontas, agenda no Metricool. Pede qualquer coisa no chat do Project MK Busine$$.</p></div>`;
+  ${T.map(([sec,items])=>`<div class="pill tsec">${sec}</div><div class="tiles">${items.map(([n,d,u,c,k])=>`<a class="tile" href="${u}" target="_blank">${mark(k,c)}<div><b>${n}</b><span>${d}</span></div></a>`).join('')}</div>`).join('')}
+  <div class="card dark" style="margin-top:26px"><div class="pill">A Mika</div><p>Toda terça 10h23: rascunho do Substack quando há lua nova ou Leitura de CEO. Todo dia 15, 9h17: lê o planner, escreve o mês seguinte, manda os textos pro Astra e, com as artes prontas, agenda no Metricool. Pede qualquer coisa no chat do Project MK Busine$$.</p></div>`;
 }
 boot();
 </script>
