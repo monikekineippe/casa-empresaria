@@ -113,6 +113,7 @@ label.f{display:block;font-size:12px;letter-spacing:.16em;text-transform:upperca
 .prio{display:grid;grid-template-columns:34px 1fr;gap:10px;padding:12px 0;border-top:1px solid rgba(0,0,0,.07);align-items:start;transition:opacity .4s}.prio.done{opacity:.25;text-decoration:line-through}
 .prio .chk input{width:22px;height:22px;accent-color:#6B2430;cursor:pointer;margin-top:2px}.prio .pt{cursor:pointer}.prio .pt b{font-weight:500;display:block;font-size:16px}.prio .pt .muted{display:block;font-size:14px;margin-top:2px}.prio .pt .meta{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#8a6a2a;margin-top:4px}
 .prio.late .meta{color:#B3261E}.prio-alert{border-left:6px solid #B3261E;margin-bottom:22px}
+.prio .pt .resp{display:block;margin-top:6px;padding:8px 10px;background:#f6efe2;border-left:3px solid #B29966;font-size:14px;color:#3b2a1a;white-space:pre-wrap}.prio.resolved{grid-template-columns:24px 1fr;opacity:.8}.prio .ok{color:#2E7D32;font-weight:600;font-size:18px}
 </style>
 </head>
 <body>
@@ -126,7 +127,7 @@ const ESTADOS=['ideia','texto','arte','agendada','publicada'];
 const PRODUTOS=['CoruJah','Semana Livre','Comunidade Empresária 4.0','Implementação IA com Alma','Lapidando Diamante$','Dona de $i','Mapa'];
 const LEAD_ESTADOS=['nova','chamada','em conversa','cliente','perdida'];
 const PORTA_MSG={'CoruJah':'Oi, {n}! Vi que você fez o Mapa e a sua porta é a CoruJah. Quer que eu te mande o link?','Semana Livre':'Oi, {n}! Vi o seu Mapa: a sua porta é o Semana Livre, que abre em fevereiro. Posso te colocar na lista pra entrar primeiro?','Comunidade Empresária 4.0':'Oi, {n}! Pelo seu Mapa, a Comunidade Empresária 4.0 é o seu lugar agora. Te conto como funciona?','Implementação IA com Alma':'Oi, {n}! Vi o seu Mapa: você já fatura e quer a IA montada na sua voz. Vamos conversar sobre a Implementação?','Dona de $i':'Oi, {n}! Vi o seu Mapa. O seu negócio já tem tamanho pra Dona de $i. Quer marcar uma conversa comigo?'};
-let user=null, view=location.hash.replace('#','')||'hoje', pecas=[], leads=[], prios=[], calRef=new Date(), chan='todos', orig='todos';
+let user=null, view=location.hash.replace('#','')||'hoje', pecas=[], leads=[], prios=[], priosAll=[], calRef=new Date(), chan='todos', orig='todos';
 const CANAIS=['instagram','substack','youtube','linkedin','blog'];
 const vis=p=>chan==='todos'||p.canal===chan;
 const chanBar=()=>`<div class="filters">${['todos',...CANAIS].map(c=>`<button class="${chan===c?'on':''}" data-chan="${c}">${c}</button>`).join('')}</div>`;
@@ -146,9 +147,9 @@ async function boot(){
   render();
 }
 async function load(){
-  const [p,l,pr]=await Promise.all([SB.from('pecas').select('*').order('data'),SB.from('contatos').select('*').order('criado_em',{ascending:false}),SB.from('prioridades').select('*').eq('feito',false).order('prazo',{ascending:true,nullsFirst:false})]);
+  const [p,l,pr]=await Promise.all([SB.from('pecas').select('*').order('data'),SB.from('contatos').select('*').order('criado_em',{ascending:false}),SB.from('prioridades').select('*').order('feito_em',{ascending:false}).order('prazo',{ascending:true,nullsFirst:false})]);
   if(p.error||l.error){toast('Sem permissão de leitura. Confere o e-mail do login.');console.log(p.error,l.error)}
-  pecas=p.data||[]; leads=l.data||[]; prios=pr.data||[];
+  pecas=p.data||[]; leads=l.data||[]; priosAll=pr.data||[]; prios=priosAll.filter(x=>!x.feito);
 }
 async function render(){
   const root=$('#root');
@@ -185,28 +186,34 @@ function hoje(){
 const NIVEL={urgente:['Urgente','red','Resolver agora'],prazo:['Com prazo','yellow','Até a data'],pode_esperar:['Pode esperar','green','Sem pressa']};
 const prazoTxt=x=>x.prazo?('até '+new Date(x.prazo+'T12:00:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'short'})):'';
 const atrasada=x=>x.prazo&&x.prazo<todayISO();
-function prioLine(x){return `<div class="prio ${x.nivel} ${atrasada(x)?'late':''}" data-id="${x.id}"><label class="chk"><input type="checkbox" class="pchk" data-id="${x.id}"></label><div class="pt"><b>${esc(x.titulo)}</b>${x.detalhe?`<span class="muted">${esc(x.detalhe)}</span>`:''}<span class="meta">${x.dono==='mika'?'Mika':x.dono==='carine'?'Carine':'Monike'}${x.prazo?' · '+prazoTxt(x)+(atrasada(x)?' · atrasada':''):''}</span></div></div>`}
+function prioLine(x){return `<div class="prio ${x.nivel} ${atrasada(x)?'late':''}" data-id="${x.id}"><label class="chk"><input type="checkbox" class="pchk" data-id="${x.id}"></label><div class="pt"><b>${esc(x.titulo)}</b>${x.detalhe?`<span class="muted">${esc(x.detalhe)}</span>`:''}<span class="meta">${x.dono==='mika'?'Mika':x.dono==='carine'?'Carine':'Monike'}${x.prazo?' · '+prazoTxt(x)+(atrasada(x)?' · atrasada':''):''}</span>${x.resposta?`<span class="resp">${esc(x.resposta)}</span>`:''}</div></div>`}
 function prioridades(){
   const g=k=>prios.filter(x=>x.nivel===k);
   $('#main').innerHTML=`<div class="top"><div><div class="date">Prioridades</div><h1>O que <em>importa</em> agora</h1></div><button class="btn gold sm" id="pnew">+ Prioridade</button></div>
   <p class="muted" style="margin-bottom:18px">Marca o check quando resolver: a tarefa some daqui. A Mika também dá baixa no que ela faz.</p>
-  ${['urgente','prazo','pode_esperar'].map(k=>`<div class="card prio-group ${NIVEL[k][1]}"><div class="pill ${NIVEL[k][1]}">${NIVEL[k][0]} · ${g(k).length}</div>${g(k).length?g(k).map(prioLine).join(''):'<p class="muted">Nada aqui.</p>'}</div>`).join('')}`;
+  ${['urgente','prazo','pode_esperar'].map(k=>`<div class="card prio-group ${NIVEL[k][1]}"><div class="pill ${NIVEL[k][1]}">${NIVEL[k][0]} · ${g(k).length}</div>${g(k).length?g(k).map(prioLine).join(''):'<p class="muted">Nada aqui.</p>'}</div>`).join('')}
+  <details class="card" style="margin-top:6px"><summary class="pill" style="cursor:pointer">Resolvidas · ${priosAll.filter(x=>x.feito).length}</summary>${priosAll.filter(x=>x.feito).slice(0,40).map(x=>`<div class="prio resolved" data-id="${x.id}"><span class="ok">✓</span><div class="pt"><b>${esc(x.titulo)}</b>${x.resposta?`<span class="resp">${esc(x.resposta)}</span>`:''}<span class="meta">${x.dono==='mika'?'Mika':x.dono==='carine'?'Carine':'Monike'} · resolvida em ${x.feito_em?new Date(x.feito_em).toLocaleDateString('pt-BR'):''}</span></div></div>`).join('')||'<p class="muted">Nada resolvido ainda.</p>'}</details>`;
   bindPrio();
   $('#pnew').onclick=()=>openPrio();
 }
 function bindPrio(){
-  document.querySelectorAll('.pchk').forEach(c=>c.onchange=async e=>{const id=e.target.dataset.id;const el=e.target.closest('.prio');el.classList.add('done');const {error}=await SB.from('prioridades').update({feito:true,feito_em:new Date().toISOString()}).eq('id',id);if(error){toast('Não salvou: '+error.message);el.classList.remove('done');e.target.checked=false;return}prios=prios.filter(x=>x.id!==id);setTimeout(()=>{el.remove();if(view==='prioridades')prioridades();else render()},500)});
+  document.querySelectorAll('.pchk').forEach(c=>c.onchange=e=>{const id=e.target.dataset.id;e.target.checked=false;openPrio(id,true)});
   document.querySelectorAll('.prio .pt').forEach(el=>el.onclick=()=>openPrio(el.closest('.prio').dataset.id));
 }
-function openPrio(id){const x=id?prios.find(p=>p.id===id):{titulo:'',detalhe:'',nivel:'prazo',prazo:'',dono:'monike'};const d=$('#drawer');
+function openPrio(id,concluir){const x=id?priosAll.find(p=>p.id===id):{titulo:'',detalhe:'',nivel:'prazo',prazo:'',dono:'monike',resposta:''};const d=$('#drawer');
   d.innerHTML=`<button class="x" id="dx">×</button><div class="pill">${id?'Prioridade':'Nova prioridade'}</div>
   <label class="f">O que precisa ser feito</label><input id="xt" value="${esc(x.titulo)}">
   <label class="f">Detalhe</label><textarea id="xd" rows="3">${esc(x.detalhe||'')}</textarea>
   <div class="grid2"><div><label class="f">Nível</label><select id="xn">${Object.keys(NIVEL).map(k=>`<option value="${k}" ${x.nivel===k?'selected':''}>${NIVEL[k][0]}</option>`).join('')}</select></div><div><label class="f">Prazo</label><input type="date" id="xp" value="${x.prazo||''}"></div></div>
   <label class="f">Quem faz</label><select id="xo">${['monike','mika','carine'].map(k=>`<option value="${k}" ${x.dono===k?'selected':''}>${k==='mika'?'Mika':k==='carine'?'Carine':'Monike'}</option>`).join('')}</select>
-  <div style="display:flex;gap:10px;margin-top:18px"><button class="btn gold" id="xs">Salvar</button>${id?'<button class="btn ghost" id="xdel">Excluir</button>':''}</div>`;
+  <label class="f">Sua resposta ou decisão</label><textarea id="xr" rows="4" placeholder="O que você decidiu, ou o que foi feito. A Mika lê aqui.">${esc(x.resposta||'')}</textarea>
+  <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap">${id&&!x.feito?'<button class="btn gold" id="xok">Concluir com esta resposta</button>':''}<button class="btn ${id&&!x.feito?'ghost':'gold'}" id="xs">Salvar sem concluir</button>${id&&x.feito?'<button class="btn ghost" id="xreopen">Reabrir</button>':''}${id?'<button class="btn ghost" id="xdel">Excluir</button>':''}</div>`;
   d.classList.add('on');$('#dx').onclick=()=>d.classList.remove('on');
-  $('#xs').onclick=async()=>{const row={titulo:$('#xt').value.trim(),detalhe:$('#xd').value.trim()||null,nivel:$('#xn').value,prazo:$('#xp').value||null,dono:$('#xo').value};if(!row.titulo)return;const r=id?await SB.from('prioridades').update(row).eq('id',id):await SB.from('prioridades').insert(row);if(r.error){toast('Não salvou: '+r.error.message);return}d.classList.remove('on');render()};
+  const rowOf=()=>({titulo:$('#xt').value.trim(),detalhe:$('#xd').value.trim()||null,nivel:$('#xn').value,prazo:$('#xp').value||null,dono:$('#xo').value,resposta:$('#xr').value.trim()||null});
+  $('#xs').onclick=async()=>{const row=rowOf();if(!row.titulo)return;const r=id?await SB.from('prioridades').update(row).eq('id',id):await SB.from('prioridades').insert(row);if(r.error){toast('Não salvou: '+r.error.message);return}d.classList.remove('on');render()};
+  if($('#xok'))$('#xok').onclick=async()=>{const row=rowOf();row.feito=true;row.feito_em=new Date().toISOString();const r=await SB.from('prioridades').update(row).eq('id',id);if(r.error){toast('Não salvou: '+r.error.message);return}d.classList.remove('on');toast('Resolvida. A Mika vê a sua resposta.');render()};
+  if($('#xreopen'))$('#xreopen').onclick=async()=>{await SB.from('prioridades').update({feito:false,feito_em:null}).eq('id',id);d.classList.remove('on');render()};
+  if(concluir)setTimeout(()=>$('#xr').focus(),50);
   if(id)$('#xdel').onclick=async()=>{if(!confirm('Excluir esta prioridade?'))return;await SB.from('prioridades').delete().eq('id',id);d.classList.remove('on');render()};
 }
 function pecaLine(p){return `<div class="peca ${p.tipo} ${p.estado}" data-id="${p.id}">${icons(p)}${fmt(p.data)} · ${esc(p.titulo)}<span class="st">${p.tipo} · ${esc(p.camada||'')} · ${p.estado}</span></div>`}
