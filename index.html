@@ -107,6 +107,7 @@ label.f{display:block;font-size:12px;letter-spacing:.16em;text-transform:upperca
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.filters button{font-family:Jost;font-size:13px;letter-spacing:.08em;text-transform:uppercase;padding:7px 12px;border:1px solid var(--vinho);background:#fff;color:var(--vinho);border-radius:30px;cursor:pointer}.filters button.on{background:var(--vinho);color:var(--creme)}
 .tools a b{font-weight:400;color:var(--vinho)}
 @media(max-width:900px){.app{grid-template-columns:1fr}nav{position:relative;height:auto;padding:18px}nav .foot{position:static;margin-top:14px}main{padding:20px}.grid2,.grid3{grid-template-columns:1fr}.cal .day{min-height:70px}}
+.rot{display:grid;gap:10px}.rot-item{display:grid;grid-template-columns:170px 1fr;gap:14px;align-items:baseline;padding:10px 0;border-top:1px solid rgba(255,255,255,.12)}.rot-item .when{color:#E0C58A;font-weight:500;letter-spacing:.02em}@media(max-width:640px){.rot-item{grid-template-columns:1fr;gap:4px}}
 </style>
 </head>
 <body>
@@ -189,7 +190,7 @@ const REDE_NOME={instagram:'Instagram',facebook:'Facebook',threads:'Threads',tik
 const redesDe=p=>Array.isArray(p.redes)&&p.redes.length?p.redes:[p.canal||'instagram'];
 const icons=p=>`<span class="icons">${redesDe(p).map(r=>`<i class="ic ${r}" title="${REDE_NOME[r]||r}">${ICON[r]||''}</i>`).join('')}</span>`;
 const passo=p=>p.estado==='ideia'?(p.canal==='instagram'?'Mika escreve o texto':p.canal==='substack'?'Mika entrega o rascunho na terça':p.canal==='youtube'?'definir e gravar':'Mika escreve o post'):p.estado==='texto'?(p.tipo==='reel'||p.tipo==='video'?'Monike grava':p.canal==='instagram'?'Monike gera a arte no Astra':'Monike revisa e publica'):p.estado==='arte'?'Mika agenda':'aguardando publicar';
-const ORIG={mapa:'Mapa da Empresária 4.0','diagnostico-site':'Diagnóstico de IA (site)','diagnostico-sendbot':'Diagnóstico gratuito (Sendbot)','webinar-heygen':'Webinar HeyGen',greenn:'Comprou na Greenn','canva-pro':'Canva PRO',atipicas:'Atípicas que Prosperam'};
+const ORIG={mapa:'Mapa da Empresária 4.0','diagnostico-site':'Diagnóstico de IA (site)','diagnostico-sendbot':'Diagnóstico gratuito (Sendbot)','webinar-heygen':'Webinar HeyGen',greenn:'Comprou na Greenn','canva-pro':'Canva PRO',atipicas:'Atípicas que Prosperam','greenn-club':'Aluna da área de membros','lapidando-site':'Lapidando (site)','dona-de-si-site':'Dona de $i (site)','contato-site':'Contato do site','popup-site':'Popup do site',manual:'Manual'};
 
 function calendario(){
   const y=calRef.getFullYear(),mo=calRef.getMonth();
@@ -234,7 +235,7 @@ function leadsView(){
   $('#novo').onclick=()=>openLead(null);
   document.querySelectorAll('tr.lead').forEach(r=>r.onclick=e=>{if(e.target.closest('a'))return;openLead(r.dataset.id)});
 }
-function waLink(l){const n=String(l.whatsapp||'').replace(/\D/g,'');const num=n.startsWith('55')?n:'55'+n;const first=String(l.nome||'').split(' ')[0];const msg=(PORTA_MSG[l.interesse]||(l.origem==='mapa'?'Oi, {n}! Vi que você fez o Mapa da Empresária 4.0.':l.origem==='greenn'?'Oi, {n}! Aqui é a Monike Kineippe. Tudo bem com você? Passando pra saber como está o seu negócio depois da nossa última conversa.':'Oi, {n}! Aqui é a Monike Kineippe. Você deixou seu contato comigo e eu queria entender em que ponto o seu negócio está hoje.')).replace('{n}',first);return WA+num+'?text='+encodeURIComponent(msg)}
+function waLink(l){const n=String(l.whatsapp||'').replace(/\D/g,'');const num=n.startsWith('55')?n:'55'+n;const first=String(l.nome||'').split(' ')[0];const msg=(PORTA_MSG[l.interesse]||(l.origem==='mapa'?'Oi, {n}! Vi que você fez o Mapa da Empresária 4.0.':(l.origem==='greenn'||l.origem==='greenn-club')?'Oi, {n}! Aqui é a Monike Kineippe. Tudo bem com você? Passando pra saber como está o seu negócio depois da nossa última conversa.':'Oi, {n}! Aqui é a Monike Kineippe. Você deixou seu contato comigo e eu queria entender em que ponto o seu negócio está hoje.')).replace('{n}',first);return WA+num+'?text='+encodeURIComponent(msg)}
 function openLead(id){const l=id?leads.find(x=>x.id===id):{criado_em:new Date().toISOString(),nome:'',email:'',whatsapp:'',instagram:'',origem:'manual',interesse:'',nicho:'',resumo:'',estado:'nova',notas:'',dados:{}};if(!l)return;const d=$('#drawer');
   d.innerHTML=`<button class="x" id="dx">×</button><div class="pill">${id?esc(ORIG[l.origem]||l.origem):'Novo contato'} · ${new Date(l.criado_em).toLocaleDateString('pt-BR')}</div><h2>${esc(l.nome||'Sem nome')}</h2>
   <div class="grid2"><div><label class="f">Nome</label><input type="text" id="cnome" value="${esc(l.nome||'')}"></div><div><label class="f">E-mail</label><input type="text" id="cemail" value="${esc(l.email||'')}"></div></div>
@@ -287,8 +288,9 @@ function ferramentas(){
     ['CoruJah','a IA de produtos','https://www.monikekineippe.com/corujah','#401827','🦉'],
     ['Greenn · produtora','vendas, produtos e checkout','https://adm.greenn.com.br','#00B37E','G'],
     ['Greenn · área de alunas','o que a cliente vê','https://app.greenn.club/home','#0B6B4A','G'],
+    ['Greenn Partner','seu link de indicação (comissão)','https://adm.greenn.com.br/register?indicated_by=XiPMGAvRHO','#00894F','G+'],
     ['Site','monikekineippe.com','https://www.monikekineippe.com','#73562E','MK'],
-    ['WhatsApp','atendimento','https://web.whatsapp.com','#25D366','W']]],
+    ['WhatsApp','atendimento (Carine)','https://wa.me/5511972313181','#25D366','W']]],
    ['Bastidor técnico',[
     ['Supabase','banco: contatos, peças, Mapa','https://supabase.com/dashboard/project/xxqjjetgnodwovkrywho/editor','#3ECF8E','S'],
     ['Resend','e-mails do Mapa','https://resend.com/emails','#111','R'],
@@ -299,7 +301,7 @@ function ferramentas(){
   const mark=(k,c)=>ICON[{ig:'instagram',yt:'youtube',in:'linkedin',sb:'substack'}[k]]?`<span class="lg" style="background:${c}">${ICON[{ig:'instagram',yt:'youtube',in:'linkedin',sb:'substack'}[k]].replace('currentColor','#fff').replace(/currentColor/g,'#fff')}</span>`:`<span class="lg" style="background:${c}">${k}</span>`;
   $('#main').innerHTML=`<div class="top"><div><div class="date">Ferramentas</div><h1>Onde cada coisa <em>vive</em></h1></div></div>
   ${T.map(([sec,items])=>`<div class="pill tsec">${sec}</div><div class="tiles">${items.map(([n,d,u,c,k])=>`<a class="tile" href="${u}" target="_blank">${mark(k,c)}<div><b>${n}</b><span>${d}</span></div></a>`).join('')}</div>`).join('')}
-  <div class="card dark" style="margin-top:26px"><div class="pill">A Mika</div><p>Toda terça 10h23: rascunho do Substack quando há lua nova ou Leitura de CEO. Todo dia 15, 9h17: lê o planner, escreve o mês seguinte, manda os textos pro Astra e, com as artes prontas, agenda no Metricool. Pede qualquer coisa no chat do Project MK Busine$$.</p></div>`;
+  <div class="card dark" style="margin-top:26px"><div class="pill">A Mika</div><h3 style="margin:10px 0 14px;font-weight:500">Rotinas que rodam sozinhas</h3><div class="rot"><div class="rot-item"><span class="when">Toda terça, 10h23</span><span>Rascunho do Substack, quando há lua nova nos 7 dias seguintes ou Leitura de CEO (dias 15 a 21).</span></div><div class="rot-item"><span class="when">Todo dia 15, 9h17</span><span>Lê o planner, escreve o mês seguinte, manda os textos pro Astra e, com as artes prontas, agenda no Metricool.</span></div><div class="rot-item"><span class="when">Quando você quiser</span><span>Pede qualquer coisa no chat do Project MK Busine$$.</span></div></div></div>`;
 }
 boot();
 </script>
