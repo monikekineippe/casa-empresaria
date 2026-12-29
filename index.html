@@ -108,6 +108,11 @@ label.f{display:block;font-size:12px;letter-spacing:.16em;text-transform:upperca
 .tools a b{font-weight:400;color:var(--vinho)}
 @media(max-width:900px){.app{grid-template-columns:1fr}nav{position:relative;height:auto;padding:18px}nav .foot{position:static;margin-top:14px}main{padding:20px}.grid2,.grid3{grid-template-columns:1fr}.cal .day{min-height:70px}}
 .rot{display:grid;gap:10px}.rot-item{display:grid;grid-template-columns:170px 1fr;gap:14px;align-items:baseline;padding:10px 0;border-top:1px solid rgba(255,255,255,.12)}.rot-item .when{color:#E0C58A;font-weight:500;letter-spacing:.02em}@media(max-width:640px){.rot-item{grid-template-columns:1fr;gap:4px}}
+.pill.red{background:#B3261E;border-color:#B3261E;color:#fff}.pill.yellow{background:#D9A400;border-color:#D9A400;color:#2b2104}.pill.green{background:#2E7D32;border-color:#2E7D32;color:#fff}
+.prio-group{border-left:6px solid #ccc}.prio-group.red{border-left-color:#B3261E}.prio-group.yellow{border-left-color:#D9A400}.prio-group.green{border-left-color:#2E7D32}
+.prio{display:grid;grid-template-columns:34px 1fr;gap:10px;padding:12px 0;border-top:1px solid rgba(0,0,0,.07);align-items:start;transition:opacity .4s}.prio.done{opacity:.25;text-decoration:line-through}
+.prio .chk input{width:22px;height:22px;accent-color:#6B2430;cursor:pointer;margin-top:2px}.prio .pt{cursor:pointer}.prio .pt b{font-weight:500;display:block;font-size:16px}.prio .pt .muted{display:block;font-size:14px;margin-top:2px}.prio .pt .meta{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#8a6a2a;margin-top:4px}
+.prio.late .meta{color:#B3261E}.prio-alert{border-left:6px solid #B3261E;margin-bottom:22px}
 </style>
 </head>
 <body>
@@ -121,7 +126,7 @@ const ESTADOS=['ideia','texto','arte','agendada','publicada'];
 const PRODUTOS=['CoruJah','Semana Livre','Comunidade Empresária 4.0','Implementação IA com Alma','Lapidando Diamante$','Dona de $i','Mapa'];
 const LEAD_ESTADOS=['nova','chamada','em conversa','cliente','perdida'];
 const PORTA_MSG={'CoruJah':'Oi, {n}! Vi que você fez o Mapa e a sua porta é a CoruJah. Quer que eu te mande o link?','Semana Livre':'Oi, {n}! Vi o seu Mapa: a sua porta é o Semana Livre, que abre em fevereiro. Posso te colocar na lista pra entrar primeiro?','Comunidade Empresária 4.0':'Oi, {n}! Pelo seu Mapa, a Comunidade Empresária 4.0 é o seu lugar agora. Te conto como funciona?','Implementação IA com Alma':'Oi, {n}! Vi o seu Mapa: você já fatura e quer a IA montada na sua voz. Vamos conversar sobre a Implementação?','Dona de $i':'Oi, {n}! Vi o seu Mapa. O seu negócio já tem tamanho pra Dona de $i. Quer marcar uma conversa comigo?'};
-let user=null, view=location.hash.replace('#','')||'hoje', pecas=[], leads=[], calRef=new Date(), chan='todos', orig='todos';
+let user=null, view=location.hash.replace('#','')||'hoje', pecas=[], leads=[], prios=[], calRef=new Date(), chan='todos', orig='todos';
 const CANAIS=['instagram','substack','youtube','linkedin','blog'];
 const vis=p=>chan==='todos'||p.canal===chan;
 const chanBar=()=>`<div class="filters">${['todos',...CANAIS].map(c=>`<button class="${chan===c?'on':''}" data-chan="${c}">${c}</button>`).join('')}</div>`;
@@ -141,9 +146,9 @@ async function boot(){
   render();
 }
 async function load(){
-  const [p,l]=await Promise.all([SB.from('pecas').select('*').order('data'),SB.from('contatos').select('*').order('criado_em',{ascending:false})]);
+  const [p,l,pr]=await Promise.all([SB.from('pecas').select('*').order('data'),SB.from('contatos').select('*').order('criado_em',{ascending:false}),SB.from('prioridades').select('*').eq('feito',false).order('prazo',{ascending:true,nullsFirst:false})]);
   if(p.error||l.error){toast('Sem permissão de leitura. Confere o e-mail do login.');console.log(p.error,l.error)}
-  pecas=p.data||[]; leads=l.data||[];
+  pecas=p.data||[]; leads=l.data||[]; prios=pr.data||[];
 }
 async function render(){
   const root=$('#root');
@@ -153,10 +158,10 @@ async function render(){
     return}
   await load();
   root.innerHTML=`<div class="app"><nav><div class="brand">Casa da<br><em>Empresária 4.0</em></div><div class="sub">Bastidor · Monike</div>
-    ${[['hoje','Hoje'],['calendario','Calendário'],['fila','Fila de produção'],['publicado','Publicado'],['leads','Central de leads'],['ferramentas','Ferramentas']].map(([k,n])=>`<a class="item ${view===k?'on':''}" href="#${k}">${n}</a>`).join('')}
+    ${[['hoje','Hoje'],['prioridades','Prioridades'],['calendario','Calendário'],['fila','Fila de produção'],['publicado','Publicado'],['leads','Central de leads'],['ferramentas','Ferramentas']].map(([k,n])=>`<a class="item ${view===k?'on':''}" href="#${k}">${n}</a>`).join('')}
     <div class="foot">${esc(user.email)}<br><button id="out">Sair</button></div></nav><main id="main"></main></div><div class="drawer" id="drawer"></div>`;
   $('#out').onclick=()=>SB.auth.signOut();
-  ({hoje,calendario,fila,publicado,leads:leadsView,ferramentas})[view]?.();
+  ({hoje,prioridades,calendario,fila,publicado,leads:leadsView,ferramentas})[view]?.();
 }
 addEventListener('hashchange',()=>{view=location.hash.replace('#','')||'hoje';if(user)render()});
 
@@ -170,10 +175,39 @@ function hoje(){
   const m=moon();
   $('#main').innerHTML=`<div class="top"><div><div class="date">${d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})} · ${m.n}</div><h1>${saud()}, <em>Monike</em>.</h1></div><a class="btn ghost sm" href="#fila">Fila de produção</a></div>
   <div class="grid3"><div class="card dark"><div class="lbl">Publicações nos últimos 7 dias</div><div class="num">${sem.pub}</div></div><div class="card"><div class="lbl">Leads novas na semana</div><div class="num">${sem.leads}</div></div><div class="card"><div class="lbl">Conversas abertas</div><div class="num">${sem.conv}</div></div></div>
+  ${prios.filter(x=>x.nivel==='urgente').length?`<div class="card prio-alert"><div class="pill red">Urgente</div>${prios.filter(x=>x.nivel==='urgente').map(x=>prioLine(x)).join('')}<a class="btn ghost sm" href="#prioridades" style="margin-top:10px">Ver todas as prioridades</a></div>`:''}
   <div class="grid2"><div class="card"><div class="pill">Sai hoje</div>${hojeP.length?hojeP.map(p=>pecaLine(p)).join(''):'<p class="muted">Nada agendado pra hoje.</p>'}<div class="pill" style="margin-top:18px">Próximas</div>${prox.map(p=>pecaLine(p)).join('')||'<p class="muted">Nada na fila.</p>'}</div>
   <div class="card"><div class="pill">Precisa de você</div>${precisa.length?precisa.map(p=>`<div class="item-row" data-id="${p.id}">${icons(p)}<b style="font-weight:500">${fmt(p.data)}</b> · ${esc(p.titulo)}<span class="muted">${passo(p)} · clica pra abrir o texto</span></div>`).join(''):'<p class="muted">Nada pendente.</p>'}
   ${novas.length?`<div class="pill" style="margin-top:18px">Leads novas</div>${novas.slice(0,6).map(l=>`<div class="item-row lead-row" data-id="${l.id}">${esc(l.nome)} <span class="muted">${esc(l.interesse||'')} · ${esc(ORIG[l.origem]||l.origem)}</span></div>`).join('')}`:''}</div></div>`;
   bindPeca();
+}
+
+const NIVEL={urgente:['Urgente','red','Resolver agora'],prazo:['Com prazo','yellow','Até a data'],pode_esperar:['Pode esperar','green','Sem pressa']};
+const prazoTxt=x=>x.prazo?('até '+new Date(x.prazo+'T12:00:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'short'})):'';
+const atrasada=x=>x.prazo&&x.prazo<todayISO();
+function prioLine(x){return `<div class="prio ${x.nivel} ${atrasada(x)?'late':''}" data-id="${x.id}"><label class="chk"><input type="checkbox" class="pchk" data-id="${x.id}"></label><div class="pt"><b>${esc(x.titulo)}</b>${x.detalhe?`<span class="muted">${esc(x.detalhe)}</span>`:''}<span class="meta">${x.dono==='mika'?'Mika':x.dono==='carine'?'Carine':'Monike'}${x.prazo?' · '+prazoTxt(x)+(atrasada(x)?' · atrasada':''):''}</span></div></div>`}
+function prioridades(){
+  const g=k=>prios.filter(x=>x.nivel===k);
+  $('#main').innerHTML=`<div class="top"><div><div class="date">Prioridades</div><h1>O que <em>importa</em> agora</h1></div><button class="btn gold sm" id="pnew">+ Prioridade</button></div>
+  <p class="muted" style="margin-bottom:18px">Marca o check quando resolver: a tarefa some daqui. A Mika também dá baixa no que ela faz.</p>
+  ${['urgente','prazo','pode_esperar'].map(k=>`<div class="card prio-group ${NIVEL[k][1]}"><div class="pill ${NIVEL[k][1]}">${NIVEL[k][0]} · ${g(k).length}</div>${g(k).length?g(k).map(prioLine).join(''):'<p class="muted">Nada aqui.</p>'}</div>`).join('')}`;
+  bindPrio();
+  $('#pnew').onclick=()=>openPrio();
+}
+function bindPrio(){
+  document.querySelectorAll('.pchk').forEach(c=>c.onchange=async e=>{const id=e.target.dataset.id;const el=e.target.closest('.prio');el.classList.add('done');const {error}=await SB.from('prioridades').update({feito:true,feito_em:new Date().toISOString()}).eq('id',id);if(error){toast('Não salvou: '+error.message);el.classList.remove('done');e.target.checked=false;return}prios=prios.filter(x=>x.id!==id);setTimeout(()=>{el.remove();if(view==='prioridades')prioridades();else render()},500)});
+  document.querySelectorAll('.prio .pt').forEach(el=>el.onclick=()=>openPrio(el.closest('.prio').dataset.id));
+}
+function openPrio(id){const x=id?prios.find(p=>p.id===id):{titulo:'',detalhe:'',nivel:'prazo',prazo:'',dono:'monike'};const d=$('#drawer');
+  d.innerHTML=`<button class="x" id="dx">×</button><div class="pill">${id?'Prioridade':'Nova prioridade'}</div>
+  <label class="f">O que precisa ser feito</label><input id="xt" value="${esc(x.titulo)}">
+  <label class="f">Detalhe</label><textarea id="xd" rows="3">${esc(x.detalhe||'')}</textarea>
+  <div class="grid2"><div><label class="f">Nível</label><select id="xn">${Object.keys(NIVEL).map(k=>`<option value="${k}" ${x.nivel===k?'selected':''}>${NIVEL[k][0]}</option>`).join('')}</select></div><div><label class="f">Prazo</label><input type="date" id="xp" value="${x.prazo||''}"></div></div>
+  <label class="f">Quem faz</label><select id="xo">${['monike','mika','carine'].map(k=>`<option value="${k}" ${x.dono===k?'selected':''}>${k==='mika'?'Mika':k==='carine'?'Carine':'Monike'}</option>`).join('')}</select>
+  <div style="display:flex;gap:10px;margin-top:18px"><button class="btn gold" id="xs">Salvar</button>${id?'<button class="btn ghost" id="xdel">Excluir</button>':''}</div>`;
+  d.classList.add('on');$('#dx').onclick=()=>d.classList.remove('on');
+  $('#xs').onclick=async()=>{const row={titulo:$('#xt').value.trim(),detalhe:$('#xd').value.trim()||null,nivel:$('#xn').value,prazo:$('#xp').value||null,dono:$('#xo').value};if(!row.titulo)return;const r=id?await SB.from('prioridades').update(row).eq('id',id):await SB.from('prioridades').insert(row);if(r.error){toast('Não salvou: '+r.error.message);return}d.classList.remove('on');render()};
+  if(id)$('#xdel').onclick=async()=>{if(!confirm('Excluir esta prioridade?'))return;await SB.from('prioridades').delete().eq('id',id);d.classList.remove('on');render()};
 }
 function pecaLine(p){return `<div class="peca ${p.tipo} ${p.estado}" data-id="${p.id}">${icons(p)}${fmt(p.data)} · ${esc(p.titulo)}<span class="st">${p.tipo} · ${esc(p.camada||'')} · ${p.estado}</span></div>`}
 const ICON={
