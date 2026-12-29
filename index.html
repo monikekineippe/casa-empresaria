@@ -77,17 +77,18 @@ label.f{display:block;font-size:12px;letter-spacing:.16em;text-transform:upperca
 .muted{color:var(--marrom);font-size:14px}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--vinho2);color:var(--creme);padding:10px 18px;border-radius:3px;font-size:13px;display:none;z-index:30}
 /* login */
-.login{min-height:100vh;display:grid;place-items:center;background:linear-gradient(160deg,var(--vinho) 0%,var(--vinho2) 100%);color:var(--creme);text-align:center;padding:20px;position:relative;overflow:hidden}
-.login .casa{position:absolute;left:50%;top:50%;transform:translate(-50%,-56%);width:min(92vw,900px);height:auto;opacity:.16;pointer-events:none}
-.login .box{max-width:520px;width:100%;position:relative}
-.login .lbl{color:var(--ouro2);font-size:14px;letter-spacing:.3em;margin-bottom:22px}
-.login h1{font-size:64px;margin-bottom:14px}
-.login p.sub{color:#f1e4d1;margin-bottom:30px;font-size:20px}
-.login input{width:100%;padding:18px;border:1px solid var(--ouro);background:rgba(255,255,255,.07);color:#fff;font-family:Jost;font-size:18px;border-radius:2px;margin-bottom:10px;text-align:center}
+.login{min-height:100vh;display:grid;grid-template-columns:1.05fr 1fr;align-items:center;background:radial-gradient(1200px 700px at 20% 40%,#7a2a37 0%,var(--vinho2) 60%,#2f1017 100%);color:var(--creme);padding:40px;gap:20px;position:relative;overflow:hidden}
+.login .casa{width:min(100%,640px);height:auto;justify-self:center;filter:drop-shadow(0 20px 40px rgba(0,0,0,.35))}
+.login .box{max-width:460px;width:100%;position:relative;justify-self:center;text-align:left}
+.login .lbl{color:var(--ouro2);font-size:13px;letter-spacing:.3em;margin-bottom:22px}
+.login h1{font-size:62px;margin-bottom:14px;line-height:1.02}
+.login p.sub{color:#f1e4d1;margin-bottom:30px;font-size:19px}
+.login input{width:100%;padding:18px;border:1px solid var(--ouro);background:rgba(255,255,255,.07);color:#fff;font-family:Jost;font-size:18px;border-radius:2px;margin-bottom:10px}
 .login input::placeholder{color:#d9c7b5}
 .login .hint{color:#d9c7b5;font-size:15px;margin:0 0 18px}
 .login .btn.gold{font-size:13px;padding:15px 26px}
-@media(max-width:600px){.login h1{font-size:46px}}
+@media(max-width:900px){.login{grid-template-columns:1fr;padding:28px 20px;text-align:center}.login .casa{width:min(78vw,360px);margin-bottom:8px}.login .box{text-align:center}.login h1{font-size:48px}}
+
 .tools a{display:block;padding:12px 0;border-bottom:1px solid var(--linha);text-decoration:none;color:var(--vinho3);font-size:16px}
 .item-row{padding:12px 0;border-bottom:1px solid var(--linha);cursor:pointer;font-size:16px}.item-row:hover{background:var(--creme2)}.item-row .muted{display:block;margin-top:2px}
 .icons{display:inline-flex;gap:4px;vertical-align:middle;margin-right:8px}.ic{display:inline-flex;width:20px;height:20px;align-items:center;justify-content:center}.ic svg{width:100%;height:100%}
@@ -140,7 +141,47 @@ const todayISO=()=>{const d=new Date();return d.toISOString().slice(0,10)};
 const moon=()=>{const ref=Date.UTC(2000,0,6,18,14);const s=29.530588853;const age=(((Date.now()-ref)/86400000)%s+s)%s;const f=age/s;const n=f<.03||f>.97?'Lua nova':f<.22?'Lua crescente':f<.28?'Quarto crescente':f<.47?'Gibosa crescente':f<.53?'Lua cheia':f<.72?'Gibosa minguante':f<.78?'Quarto minguante':'Lua minguante';return {n,age:Math.round(age)}};
 
 const saud=()=>'Excelente dia';
-const CASA_SVG=`<svg class="casa" viewBox="0 0 900 620" fill="none" stroke="#E0C58A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M110 300 L450 60 L790 300"/><path d="M160 265 V560 H740 V265"/><path d="M160 560 H740"/><path d="M620 95 V180 H660 V125"/><path d="M405 560 V400 H495 V560"/><path d="M450 400 V560"/><path d="M215 330 H315 V420 H215 Z M265 330 V420 M215 375 H315"/><path d="M585 330 H685 V420 H585 Z M635 330 V420 M585 375 H685"/><path d="M215 460 H315 V520 H215 Z M585 460 H685 V520 H585 Z"/><path d="M450 120 L450 160"/><circle cx="450" cy="250" r="34"/><path d="M450 216 A34 34 0 0 1 450 284 A22 22 0 0 0 450 216 Z" fill="#E0C58A" opacity=".5"/><path d="M60 600 H840" stroke-dasharray="4 10"/></svg>`;
+const CASA_SVG=`<svg class="casa" viewBox="0 0 640 520" fill="none" stroke="#E0C58A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<defs><radialGradient id="glow" cx="50%" cy="38%" r="55%"><stop offset="0" stop-color="#E0C58A" stop-opacity=".16"/><stop offset="1" stop-color="#E0C58A" stop-opacity="0"/></radialGradient></defs>
+<rect width="640" height="520" fill="url(#glow)" stroke="none"/>
+<!-- céu -->
+<path d="M520 70a28 28 0 1 1-22 44a22 22 0 1 0 22-44z" fill="#E0C58A" opacity=".55" stroke="none"/>
+<g fill="#E0C58A" stroke="none" opacity=".7"><circle cx="90" cy="84" r="1.6"/><circle cx="150" cy="56" r="1.2"/><circle cx="430" cy="48" r="1.4"/><circle cx="590" cy="150" r="1.2"/><circle cx="60" cy="170" r="1"/></g>
+<!-- chão -->
+<path d="M30 470H610" stroke-dasharray="3 9" opacity=".6"/>
+<!-- corpo -->
+<rect x="150" y="190" width="340" height="280" fill="#E0C58A" fill-opacity=".05"/>
+<!-- frontão -->
+<path d="M120 190L320 86L520 190Z" fill="#E0C58A" fill-opacity=".07"/>
+<path d="M140 190L320 98L500 190"/>
+<path d="M110 190H530"/><path d="M118 200H522"/>
+<!-- óculo do frontão -->
+<circle cx="320" cy="152" r="14"/><path d="M320 138v28M306 152h28"/>
+<!-- cornija e faixa -->
+<path d="M150 206H490"/><path d="M150 330H490" opacity=".7"/>
+<!-- pilastras -->
+<g opacity=".8"><path d="M176 206V470M190 206V470"/><path d="M450 206V470M464 206V470"/><path d="M172 206h22M172 214h22M446 206h22M446 214h22"/></g>
+<!-- janelas superiores -->
+<g><rect x="214" y="228" width="60" height="84" rx="1"/><path d="M244 228v84M214 270h60"/><path d="M208 312h72" stroke-width="2"/>
+<rect x="366" y="228" width="60" height="84" rx="1"/><path d="M396 228v84M366 270h60"/><path d="M360 312h72" stroke-width="2"/></g>
+<!-- sacadas -->
+<g opacity=".8"><path d="M206 312v10h76v-10"/><path d="M212 312v10M220 312v10M228 312v10M236 312v10M252 312v10M260 312v10M268 312v10M276 312v10"/>
+<path d="M358 312v10h76v-10"/><path d="M364 312v10M372 312v10M380 312v10M388 312v10M404 312v10M412 312v10M420 312v10M428 312v10"/></g>
+<!-- janelas inferiores -->
+<g><rect x="214" y="356" width="60" height="78"/><path d="M244 356v78M214 395h60"/><path d="M208 434h72" stroke-width="2"/>
+<rect x="366" y="356" width="60" height="78"/><path d="M396 356v78M366 395h60"/><path d="M360 434h72" stroke-width="2"/></g>
+<!-- porta em arco -->
+<path d="M292 470V380a28 28 0 0 1 56 0v90" fill="#E0C58A" fill-opacity=".12"/>
+<path d="M320 380v90" opacity=".7"/><path d="M300 380a20 20 0 0 1 40 0" opacity=".8"/><path d="M308 396l12-14 12 14" opacity=".6"/>
+<circle cx="313" cy="428" r="1.8" fill="#E0C58A" stroke="none"/><circle cx="327" cy="428" r="1.8" fill="#E0C58A" stroke="none"/>
+<!-- moldura e lanternas -->
+<path d="M284 470V378a36 36 0 0 1 72 0v92"/>
+<g opacity=".9"><path d="M268 386v18M264 386h8M265 404h6l1-10h-8z" /><path d="M372 386v18M368 386h8M369 404h6l1-10h-8z"/></g>
+<!-- escada -->
+<path d="M270 470h100M262 480h116M254 490h132" stroke-width="1.4"/>
+<!-- selo MK -->
+<path d="M320 24l10 10-10 10-10-10z" fill="#E0C58A" fill-opacity=".9" stroke="none"/>
+</svg>`;
 async function boot(){
   const {data:{session}}=await SB.auth.getSession(); user=session?.user||null;
   SB.auth.onAuthStateChange((_e,s)=>{user=s?.user||null; render()});
