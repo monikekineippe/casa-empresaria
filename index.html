@@ -91,7 +91,7 @@ label.f{display:block;font-size:12px;letter-spacing:.16em;text-transform:upperca
 .tools a{display:block;padding:12px 0;border-bottom:1px solid var(--linha);text-decoration:none;color:var(--vinho3);font-size:16px}
 .item-row{padding:12px 0;border-bottom:1px solid var(--linha);cursor:pointer;font-size:16px}.item-row:hover{background:var(--creme2)}.item-row .muted{display:block;margin-top:2px}
 .icons{display:inline-flex;gap:4px;vertical-align:middle;margin-right:8px}.ic{display:inline-flex;width:20px;height:20px;align-items:center;justify-content:center}.ic svg{width:100%;height:100%}
-.ic.instagram{color:#E1306C}.ic.facebook{color:#1877F2}.ic.threads{color:#111}.ic.tiktok{color:#111}.ic.pinterest{color:#E60023}.ic.youtube{color:#FF0000}.ic.linkedin{color:#0A66C2}.ic.substack{color:#FF6719}.ic.gmb{color:#4285F4}
+.ic.instagram{color:#E1306C}.ic.facebook{color:#1877F2}.ic.threads{color:#111}.ic.tiktok{color:#111}.ic.pinterest{color:#E60023}.ic.youtube{color:#FF0000}.ic.linkedin{color:#0A66C2}.ic.blog{color:#6B2430}.ic.substack{color:#FF6719}.ic.gmb{color:#4285F4}
 .ic.gmb svg path:nth-child(1){fill:#4285F4}.ic.gmb svg path:nth-child(2){fill:#34A853}.ic.gmb svg path:nth-child(3){fill:#FBBC05}.ic.gmb svg path:nth-child(4){fill:#EA4335}
 .peca .icons .ic{width:15px;height:15px}
 /* ferramentas */
@@ -122,7 +122,7 @@ const PRODUTOS=['CoruJah','Semana Livre','Comunidade Empresária 4.0','Implement
 const LEAD_ESTADOS=['nova','chamada','em conversa','cliente','perdida'];
 const PORTA_MSG={'CoruJah':'Oi, {n}! Vi que você fez o Mapa e a sua porta é a CoruJah. Quer que eu te mande o link?','Semana Livre':'Oi, {n}! Vi o seu Mapa: a sua porta é o Semana Livre, que abre em fevereiro. Posso te colocar na lista pra entrar primeiro?','Comunidade Empresária 4.0':'Oi, {n}! Pelo seu Mapa, a Comunidade Empresária 4.0 é o seu lugar agora. Te conto como funciona?','Implementação IA com Alma':'Oi, {n}! Vi o seu Mapa: você já fatura e quer a IA montada na sua voz. Vamos conversar sobre a Implementação?','Dona de $i':'Oi, {n}! Vi o seu Mapa. O seu negócio já tem tamanho pra Dona de $i. Quer marcar uma conversa comigo?'};
 let user=null, view=location.hash.replace('#','')||'hoje', pecas=[], leads=[], calRef=new Date(), chan='todos', orig='todos';
-const CANAIS=['instagram','substack','youtube','linkedin'];
+const CANAIS=['instagram','substack','youtube','linkedin','blog'];
 const vis=p=>chan==='todos'||p.canal===chan;
 const chanBar=()=>`<div class="filters">${['todos',...CANAIS].map(c=>`<button class="${chan===c?'on':''}" data-chan="${c}">${c}</button>`).join('')}</div>`;
 function bindChan(fn){document.querySelectorAll('[data-chan]').forEach(b=>b.onclick=()=>{chan=b.dataset.chan;fn()})}
@@ -185,11 +185,12 @@ pinterest:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.5a9.5 9.5
 gmb:'<svg viewBox="0 0 24 24"><path d="M21.6 12.2c0-.7-.1-1.3-.2-1.9H12v3.7h5.4c-.2 1.2-.9 2.3-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z"/><path d="M12 21.5c2.6 0 4.8-.9 6.4-2.3l-3.2-2.5c-.9.6-2 .9-3.2.9-2.5 0-4.6-1.7-5.3-3.9H3.4v2.6A9.5 9.5 0 0 0 12 21.5z"/><path d="M6.7 13.7a5.7 5.7 0 0 1 0-3.6V7.5H3.4a9.5 9.5 0 0 0 0 8.8l3.3-2.6z"/><path fill="currentColor" d="M12 6.3c1.4 0 2.7.5 3.7 1.4l2.8-2.8A9.5 9.5 0 0 0 3.4 7.5l3.3 2.6C7.4 8 9.5 6.3 12 6.3z"/></svg>',
 youtube:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M21.6 7.2c-.2-.9-.9-1.6-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4c-.9.2-1.6.9-1.8 1.8C2 8.8 2 12 2 12s0 3.2.4 4.8c.2.9.9 1.6 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4c.9-.2 1.6-.9 1.8-1.8.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8zM10 15V9l5.2 3L10 15z"/></svg>',
 linkedin:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M6.9 8.5H3.6V21h3.3V8.5zM5.3 3a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8zM20.4 13.3c0-3.4-1.8-5-4.3-5-2 0-2.9 1.1-3.4 1.9V8.5H9.4V21h3.3v-6.3c0-1.7.3-3.3 2.4-3.3 2 0 2 1.9 2 3.4V21h3.3v-7.7z"/></svg>',
-substack:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 4h16v2.4H4zM4 8.6h16V11H4zM4 13.2h16V21l-8-4.4L4 21z"/></svg>'};
-const REDE_NOME={instagram:'Instagram',facebook:'Facebook',threads:'Threads',tiktok:'TikTok',pinterest:'Pinterest',gmb:'Google Meu Negócio',youtube:'YouTube',linkedin:'LinkedIn',substack:'Substack'};
+substack:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 4h16v2.4H4zM4 8.6h16V11H4zM4 13.2h16V21l-8-4.4L4 21z"/></svg>',
+blog:'<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8 9h8M8 13h8M8 17h5"/></svg>'};
+const REDE_NOME={instagram:'Instagram',facebook:'Facebook',threads:'Threads',tiktok:'TikTok',pinterest:'Pinterest',gmb:'Google Meu Negócio',youtube:'YouTube',linkedin:'LinkedIn',substack:'Substack',blog:'Blog do site'};
 const redesDe=p=>Array.isArray(p.redes)&&p.redes.length?p.redes:[p.canal||'instagram'];
 const icons=p=>`<span class="icons">${redesDe(p).map(r=>`<i class="ic ${r}" title="${REDE_NOME[r]||r}">${ICON[r]||''}</i>`).join('')}</span>`;
-const passo=p=>p.estado==='ideia'?(p.canal==='instagram'?'Mika escreve o texto':p.canal==='substack'?'Mika entrega o rascunho na terça':p.canal==='youtube'?'definir e gravar':'Mika escreve o post'):p.estado==='texto'?(p.tipo==='reel'||p.tipo==='video'?'Monike grava':p.canal==='instagram'?'Monike gera a arte no Astra':'Monike revisa e publica'):p.estado==='arte'?'Mika agenda':'aguardando publicar';
+const passo=p=>p.estado==='ideia'?(p.canal==='instagram'?'Mika escreve o texto':p.canal==='substack'?'Mika entrega o rascunho na terça':p.canal==='youtube'?'definir e gravar':p.canal==='blog'?'Mika escreve o artigo':'Mika escreve o post'):p.estado==='texto'?(p.tipo==='reel'||p.tipo==='video'?'Monike grava':p.canal==='instagram'?'Monike gera a arte no Astra':p.canal==='blog'?'Monike revisa, Mika publica no blog':'Monike revisa e publica'):p.estado==='arte'?'Mika agenda':'aguardando publicar';
 const ORIG={mapa:'Mapa da Empresária 4.0','diagnostico-site':'Diagnóstico de IA (site)','diagnostico-sendbot':'Diagnóstico gratuito (Sendbot)','webinar-heygen':'Webinar HeyGen',greenn:'Comprou na Greenn','canva-pro':'Canva PRO',atipicas:'Atípicas que Prosperam','greenn-club':'Aluna da área de membros','lapidando-site':'Lapidando (site)','dona-de-si-site':'Dona de $i (site)','contato-site':'Contato do site','popup-site':'Popup do site',manual:'Manual'};
 
 function calendario(){
@@ -256,7 +257,7 @@ function openPeca(id,date){const p=id?pecas.find(x=>x.id===id):{data:date||today
 ${p.roteiro?`<label class="f">Roteiro <button class="copy" data-copy="prot">copiar</button></label><pre class="txt">${esc(p.roteiro)}</pre>`:''}${p.texto_astra?`<label class="f">Texto para o Astra <button class="copy" data-copy="ptxt">copiar</button></label><pre class="txt">${esc(p.texto_astra)}</pre>`:''}${p.legenda?`<label class="f">Legenda <button class="copy" data-copy="pleg">copiar</button></label><pre class="txt">${esc(p.legenda)}</pre>`:''}
   <label class="f" style="margin-top:18px">Detalhes</label>
   <label class="f">Título</label><input type="text" id="ptit" value="${esc(p.titulo)}">
-  <div class="grid2"><div><label class="f">Data</label><input type="date" id="pdata" value="${p.data}"></div><div><label class="f">Tipo</label><select id="ptipo">${['carrossel','reel','post','story','newsletter','video'].map(x=>`<option ${p.tipo===x?'selected':''}>${x}</option>`).join('')}</select></div></div>
+  <div class="grid2"><div><label class="f">Data</label><input type="date" id="pdata" value="${p.data}"></div><div><label class="f">Tipo</label><select id="ptipo">${['carrossel','reel','post','story','newsletter','video','artigo'].map(x=>`<option ${p.tipo===x?'selected':''}>${x}</option>`).join('')}</select></div></div>
   <div class="grid2"><div><label class="f">Camada</label><select id="pcam"><option value="">—</option>${CAMADAS.map(x=>`<option ${p.camada===x?'selected':''}>${x}</option>`).join('')}</select></div><div><label class="f">Produto</label><select id="pprod"><option value="">—</option>${PRODUTOS.map(x=>`<option ${p.produto===x?'selected':''}>${x}</option>`).join('')}</select></div></div>
   <label class="f">Estado</label><select id="pest">${ESTADOS.map(x=>`<option ${p.estado===x?'selected':''}>${x}</option>`).join('')}</select>
   <label class="f">Redes onde sai</label><div class="redes-pick">${Object.keys(ICON).map(r=>`<label><input type="checkbox" value="${r}" ${redesDe(p).includes(r)?'checked':''}> <i class="ic ${r}">${ICON[r]}</i> ${REDE_NOME[r]}</label>`).join('')}</div>
