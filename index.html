@@ -115,11 +115,26 @@ label.f{display:block;font-size:12px;letter-spacing:.16em;text-transform:upperca
 .prio .chk input{width:22px;height:22px;accent-color:#6B2430;cursor:pointer;margin-top:2px}.prio .pt{cursor:pointer}.prio .pt b{font-weight:500;display:block;font-size:16px}.prio .pt .muted{display:block;font-size:14px;margin-top:2px}.prio .pt .meta{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#8a6a2a;margin-top:4px}
 .prio.late .meta{color:#B3261E}.prio-alert{border-left:6px solid #B3261E;margin-bottom:22px}
 .prio .pt .resp{display:block;margin-top:6px;padding:8px 10px;background:#f6efe2;border-left:3px solid #B29966;font-size:14px;color:#3b2a1a;white-space:pre-wrap}.prio.resolved{grid-template-columns:24px 1fr;opacity:.8}.prio .ok{color:#2E7D32;font-weight:600;font-size:18px}
+
+#mikafab{position:fixed;right:22px;bottom:22px;z-index:60;background:var(--vinho);color:var(--creme);border:1px solid var(--ouro2);border-radius:40px;padding:13px 20px 13px 16px;font-family:Jost;font-size:13px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;box-shadow:0 10px 30px rgba(64,24,39,.35);display:none;align-items:center;gap:10px}
+#mikafab .dot{width:9px;height:9px;border-radius:50%;background:var(--ouro2)}
+#mikabox{position:fixed;right:22px;bottom:84px;z-index:61;width:380px;max-width:calc(100vw - 28px);max-height:calc(100vh - 110px);overflow:auto;background:var(--creme2);border:1px solid var(--ouro);border-radius:6px;box-shadow:0 20px 50px rgba(64,24,39,.35);padding:22px;display:none}
+#mikabox h3{margin:0 0 4px;font-weight:500;color:var(--vinho2)}
+#mikabox textarea{width:100%;min-height:110px;padding:12px 14px;border:1px solid #d9ccb5;background:#fff;font-family:Jost;font-size:16px;color:var(--vinho3);border-radius:2px;margin-top:12px;resize:vertical}
+#mikabox .lv{display:flex;gap:8px;margin:12px 0}
+#mikabox .lv button{flex:1;padding:8px 4px;border:1px solid var(--linha);background:#fff;font-family:Jost;font-size:12px;border-radius:30px;cursor:pointer;color:var(--vinho3)}
+#mikabox .lv button.on{background:var(--vinho);color:var(--creme);border-color:var(--vinho)}
+#mikabox .ped{border-top:1px solid var(--linha);padding:10px 0;font-size:14px;color:var(--vinho3)}
+#mikabox .ped .st{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--marrom)}
+#mikabox .ped .rs{display:block;margin-top:4px;color:var(--marrom);font-size:13px}
+@media(max-width:600px){#mikafab{right:14px;bottom:14px}#mikabox{right:14px;bottom:74px}}
 </style>
 </head>
 <body>
 <div id="root"></div>
 <div class="toast" id="toast"></div>
+<button id="mikafab"><span class="dot"></span>Pedir pra Mika</button>
+<div id="mikabox"></div>
 <script>
 const SB=supabase.createClient('https://xxqjjetgnodwovkrywho.supabase.co','sb_publishable_DWNGb6Q2LbScWDrhziq9-w_B32sgRoZ');
 const WA='https://wa.me/';
@@ -193,7 +208,7 @@ async function load(){
   pecas=p.data||[]; leads=l.data||[]; priosAll=pr.data||[]; prios=priosAll.filter(x=>!x.feito);
 }
 async function render(){
-  const root=$('#root');
+  const root=$('#root');mikaInit();
   if(!user){root.innerHTML=`<div class="login">${CASA_SVG}<div class="box"><div class="lbl">CASA DA EMPRESÁRIA 4.0</div><h1>${saud()}, <em>Empresária</em>.</h1><p class="sub">O negócio inteiro numa tela.</p><input type="email" id="lemail" placeholder="seu e-mail" value=""><p class="hint">Entra com o seu e-mail. Eu te mando o link de acesso.</p><button class="btn gold" id="lbtn">Receber o link de acesso</button><p class="muted" id="lmsg" style="margin-top:16px;color:#e8d9c7"></p></div></div>`;
     $('#lbtn').onclick=async()=>{const email=$('#lemail').value.trim();if(!email)return;const {error}=await SB.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin}});$('#lmsg').textContent=error?('Não deu: '+error.message):'Link enviado. Abre o e-mail neste mesmo navegador.'};
     $('#lemail').onkeydown=e=>{if(e.key==='Enter')$('#lbtn').click()};
@@ -246,7 +261,7 @@ function openPrio(id,concluir){const x=id?priosAll.find(p=>p.id===id):{titulo:''
   <label class="f">O que precisa ser feito</label><input id="xt" value="${esc(x.titulo)}">
   <label class="f">Detalhe</label><textarea id="xd" rows="3">${esc(x.detalhe||'')}</textarea>
   <div class="grid2"><div><label class="f">Nível</label><select id="xn">${Object.keys(NIVEL).map(k=>`<option value="${k}" ${x.nivel===k?'selected':''}>${NIVEL[k][0]}</option>`).join('')}</select></div><div><label class="f">Prazo</label><input type="date" id="xp" value="${x.prazo||''}"></div></div>
-  <label class="f">Quem faz</label><select id="xo">${['monike','mika','carine'].map(k=>`<option value="${k}" ${x.dono===k?'selected':''}>${k==='mika'?'Mika':k==='carine'?'Carine':'Monike'}</option>`).join('')}</select>
+  <label class="f">Quem faz</label><select id="xo">${['monike','mika'].map(k=>`<option value="${k}" ${x.dono===k?'selected':''}>${k==='mika'?'Mika':k==='carine'?'Carine':'Monike'}</option>`).join('')}</select>
   <label class="f">Sua resposta ou decisão</label><textarea id="xr" rows="4" placeholder="O que você decidiu, ou o que foi feito. A Mika lê aqui.">${esc(x.resposta||'')}</textarea>
   <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap">${id&&!x.feito?'<button class="btn gold" id="xok">Concluir com esta resposta</button>':''}<button class="btn ${id&&!x.feito?'ghost':'gold'}" id="xs">Salvar sem concluir</button>${id&&x.feito?'<button class="btn ghost" id="xreopen">Reabrir</button>':''}${id?'<button class="btn ghost" id="xdel">Excluir</button>':''}</div>`;
   d.classList.add('on');$('#dx').onclick=()=>d.classList.remove('on');
@@ -387,6 +402,18 @@ function ferramentas(){
   ${T.map(([sec,items])=>`<div class="pill tsec">${sec}</div><div class="tiles">${items.map(([n,d,u,c,k])=>`<a class="tile" href="${u}" target="_blank">${mark(k,c)}<div><b>${n}</b><span>${d}</span></div></a>`).join('')}</div>`).join('')}
   <div class="card dark" style="margin-top:26px"><div class="pill">A Mika</div><h3 style="margin:10px 0 14px;font-weight:500">Rotinas que rodam sozinhas</h3><div class="rot"><div class="rot-item"><span class="when">Toda terça, 10h23</span><span>Rascunho do Substack, quando há lua nova nos 7 dias seguintes ou Leitura de CEO (dias 15 a 21).</span></div><div class="rot-item"><span class="when">Todo dia 15, 9h17</span><span>Lê o planner, escreve o mês seguinte, manda os textos pro Astra e, com as artes prontas, agenda no Metricool.</span></div><div class="rot-item"><span class="when">Quando você quiser</span><span>Pede qualquer coisa no chat do Project MK Busine$$.</span></div></div></div>`;
 }
+let mikaNivel='prazo',mikaRec=null;
+function mikaDraw(){const b=$('#mikabox');const meus=priosAll.filter(x=>x.dono==='mika').sort((a,c)=>new Date(c.criado_em)-new Date(a.criado_em)).slice(0,6);const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ b.innerHTML=`<h3>Pedir pra Mika</h3><p class="muted" style="margin:0">Escreve ou dita o que você quer acrescentar ou trocar. Eu leio na nossa próxima conversa, executo e respondo aqui.</p>
+ <textarea id="mktxt" placeholder="Ex.: coloca um campo de aniversário na ficha do lead"></textarea>
+ <div class="lv">${[['urgente','Urgente'],['prazo','Esta semana'],['pode_esperar','Pode esperar']].map(([k,t])=>`<button data-k="${k}" class="${mikaNivel===k?'on':''}">${t}</button>`).join('')}</div>
+ <div style="display:flex;gap:8px"><button class="btn" id="mksend" style="flex:1">Enviar pedido</button>${SR?'<button class="btn ghost" id="mkmic">Ditar</button>':''}</div>
+ ${meus.length?`<div style="margin-top:18px"><div class="st" style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--marrom);margin-bottom:4px">Últimos pedidos</div>${meus.map(x=>`<div class="ped"><span class="st">${x.feito?'✓ Feito':'Na fila'}</span><br>${esc(x.titulo)}${x.resposta?`<span class="rs">Mika: ${esc(x.resposta)}</span>`:''}</div>`).join('')}</div>`:''}`;
+ b.querySelectorAll('.lv button').forEach(x=>x.onclick=()=>{mikaNivel=x.dataset.k;const t=$('#mktxt').value;mikaDraw();$('#mktxt').value=t});
+ $('#mksend').onclick=async()=>{const t=$('#mktxt').value.trim();if(!t)return;const titulo=t.length>80?t.slice(0,77).trim()+'...':t;const {error}=await SB.from('prioridades').insert({titulo,detalhe:'[Pedido pela Casa] '+t,nivel:mikaNivel,dono:'mika'});if(error){toast('Não consegui gravar: '+error.message);return}toast('Pedido enviado pra Mika.');await load();mikaDraw();if(typeof render==='function'&&!$('#drawer').classList.contains('on'))render()};
+ if(SR&&$('#mkmic'))$('#mkmic').onclick=()=>{if(mikaRec){mikaRec.stop();return}const r=new SR();r.lang='pt-BR';r.interimResults=false;r.continuous=true;mikaRec=r;$('#mkmic').textContent='Parar';r.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){const ta=$('#mktxt');if(ta)ta.value=(ta.value?ta.value+' ':'')+e.results[i][0].transcript.trim()}};r.onend=()=>{mikaRec=null;const m=$('#mkmic');if(m)m.textContent='Ditar'};r.onerror=()=>{toast('Não consegui ouvir. Confere a permissão do microfone.')};r.start()};
+}
+function mikaInit(){const f=$('#mikafab'),b=$('#mikabox');f.style.display=user?'flex':'none';if(!user)b.style.display='none';f.onclick=()=>{const on=b.style.display==='block';b.style.display=on?'none':'block';if(!on){mikaDraw();setTimeout(()=>$('#mktxt')&&$('#mktxt').focus(),50)}}}
 boot();
 </script>
 </body>
